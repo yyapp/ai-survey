@@ -322,6 +322,7 @@
           <div class="stat-block" id="chartQ1"></div>
           <div class="stat-block" id="chartQ2"></div>
           <div class="stat-block" id="chartQ3"></div>
+          <div class="stat-block" id="nameList"></div>
 
           <h3 style="font-size:1rem; color:var(--primary); margin:20px 0 8px;">전체 응답 상세 내역</h3>
           <div class="table-wrap">
@@ -464,6 +465,20 @@
         renderBarChart("chartQ1", "1. 신청 및 운영 의견", normalized.map(d => d.q1));
         renderBarChart("chartQ2", "2. 운영 여건 판단", normalized.map(d => d.q2));
         renderBarChart("chartQ3", "3. 참여 가능 범위", normalized.map(d => d.q3));
+
+        const named = normalized.filter(d => d.q3_1);
+        let nh = `<h3>3-1. 참여 가능자 명단 (${named.length}명)</h3>`;
+        if (named.length === 0) {
+          nh += `<p style="font-size:0.88rem; color:#777;">성함을 남긴 응답이 없습니다.</p>`;
+        } else {
+          nh += `<div class="table-wrap"><table style="min-width:0"><thead><tr><th>성함</th><th>참여 가능 범위</th><th>제출일시</th></tr></thead><tbody>`;
+          named.forEach(d => {
+            const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+            nh += `<tr><td>${esc(d.q3_1)}</td><td>${esc(d.q3)}</td><td>${esc(d.timestamp)}</td></tr>`;
+          });
+          nh += `</tbody></table></div>`;
+        }
+        document.getElementById("nameList").innerHTML = nh;
 
         const tbody = document.getElementById("responseTableBody");
         tbody.innerHTML = "";
