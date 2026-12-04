@@ -487,8 +487,7 @@
         } else {
           normalized.forEach(item => {
             const tr = document.createElement("tr");
-            const cut = s => { const t = Array.from(String(s || "")); return t.length > 5 ? t.slice(0, 5).join("") + "…" : t.join(""); };
-            [item.timestamp, item.q1, item.q2, cut(item.q2_1), item.q3, item.q3_1, cut(item.q4)].forEach(val => {
+            [item.timestamp, item.q1, item.q2, item.q2_1, item.q3, item.q3_1, item.q4].forEach(val => {
               const td = document.createElement("td");
               td.textContent = val;
               tr.appendChild(td);
