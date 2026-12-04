@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -364,8 +364,19 @@
         adminSec.classList.remove("hidden");
         surveyBtn.classList.remove("active");
         adminBtn.classList.add("active");
+        if (!getAdminPw()) { switchTab("survey"); return; }
         loadResults();
       }
+    }
+
+    function getAdminPw() {
+      let pw = sessionStorage.getItem("adminPw");
+      if (!pw) {
+        pw = prompt("관리자 비밀번호를 입력하세요.");
+        if (!pw) return null;
+        sessionStorage.setItem("adminPw", pw);
+      }
+      return pw;
     }
 
     document.getElementById("surveyForm").addEventListener("submit", async function (e) {
@@ -416,8 +427,13 @@
       content.classList.add("hidden");
 
       try {
-        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+        const res = await fetch(SCRIPT_URL + "?pw=" + encodeURIComponent(sessionStorage.getItem("adminPw") || "") + "&t=" + Date.now());
         const raw = await res.json();
+        if (raw && raw.error === "unauthorized") {
+          sessionStorage.removeItem("adminPw");
+          loading.textContent = "비밀번호가 올바르지 않습니다. 관리자 탭을 다시 눌러 입력해 주세요.";
+          return;
+        }
         const rows = Array.isArray(raw) ? raw : (raw.data || []);
 
         document.getElementById("totalCount").textContent = `총 ${rows.length}명 응답`;
